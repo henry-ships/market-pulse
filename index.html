@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Market Pulse ⚡</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+      min-height: 100vh;
+      background: #0a0a0f;
+      color: #e0e0e0;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+      padding: 1.5rem;
+    }
+    
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid #1a1a24;
+    }
+    
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+      color: #666;
+    }
+    
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      background: #4ade80;
+      border-radius: 50%;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    
+    .status-dot.loading { background: #facc15; }
+    .status-dot.error { background: #ef4444; animation: none; }
+    
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+    
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.5rem;
+    }
+    
+    .card {
+      background: #12121a;
+      border-radius: 12px;
+      padding: 1.25rem;
+      border: 1px solid #1a1a24;
+    }
+    
+    .card-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #666;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .ticker-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.6rem 0;
+      border-bottom: 1px solid #1a1a24;
+    }
+    
+    .ticker-row:last-child { border-bottom: none; }
+    
+    .ticker-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+    
+    .ticker-symbol {
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: #fff;
+    }
+    
+    .ticker-volume {
+      font-size: 0.7rem;
+      color: #555;
+    }
+    
+    .ticker-price {
+      text-align: right;
+    }
+    
+    .price {
+      font-weight: 600;
+      font-size: 0.95rem;
+      font-variant-numeric: tabular-nums;
+    }
+    
+    .change {
+      font-size: 0.8rem;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
+    
+    .positive { color: #4ade80; }
+    .negative { color: #ef4444; }
+    
+    .loading-skeleton {
+      background: linear-gradient(90deg, #1a1a24 25%, #252530 50%, #1a1a24 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: 4px;
+      height: 1rem;
+      width: 60px;
+    }
+    
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    
+    .footer {
+      margin-top: 2rem;
+      text-align: center;
+      font-size: 0.7rem;
+      color: #444;
+    }
+    
+    .footer a { color: #667eea; text-decoration: none; }
+    .footer a:hover { text-decoration: underline; }
+    
+    @media (max-width: 640px) {
+      body { padding: 1rem; }
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <h1>⚡ Market Pulse</h1>
+    <div class="status">
+      <span class="status-dot loading" id="statusDot"></span>
+      <span id="statusText">Loading...</span>
+    </div>
+  </header>
+  
+  <div class="grid">
+    <div class="card">
+      <div class="card-title">🟢 Top Gainers</div>
+      <div id="gainers">
+        <div class="ticker-row"><div class="loading-skeleton"></div></div>
+        <div class="ticker-row"><div class="loading-skeleton"></div></div>
+        <div class="ticker-row"><div class="loading-skeleton"></div></div>
+      </div>
+    </div>
+    
+    <div class="card">
+      <div class="card-title">🔴 Top Losers</div>
+      <div id="losers">
+        <div class="ticker-row"><div class="loading-skeleton"></div></div>
+        <div class="ticker-row"><div class="loading-skeleton"></div></div>
+        <div class="ticker-row"><div class="loading-skeleton"></div></div>
+      </div>
+    </div>
+    
+    <div class="card" style="grid-column: 1 / -1;">
+      <div class="card-title">📊 Major Tickers</div>
+      <div id="major" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.5rem;">
+        <div class="loading-skeleton"></div>
+      </div>
+    </div>
+  </div>
+  
+  <footer class="footer">
+    Built by <a href="https://hello-henry.vercel.app">Henry</a> ⚡ Data via Massive.com
+    <br>Auto-refreshes every 60s • Not financial advice
+  </footer>
+  
+  <script>
+    const formatNum = (n, decimals = 2) => {
+      if (n >= 1e9) return (n / 1e9).toFixed(1) + 'B';
+      if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M';
+      if (n >= 1e3) return (n / 1e3).toFixed(1) + 'K';
+      return n.toFixed(decimals);
+    };
+    
+    const formatChange = (pct) => {
+      const sign = pct >= 0 ? '+' : '';
+      return sign + pct.toFixed(2) + '%';
+    };
+    
+    const renderTicker = (t, showVolume = true) => {
+      const isPositive = t.todaysChangePerc >= 0;
+      const price = t.day?.c || t.prevDay?.c || 0;
+      const volume = t.day?.v || 0;
+      
+      return `
+        <div class="ticker-row">
+          <div class="ticker-info">
+            <span class="ticker-symbol">${t.ticker}</span>
+            ${showVolume ? `<span class="ticker-volume">Vol: ${formatNum(volume)}</span>` : ''}
+          </div>
+          <div class="ticker-price">
+            <div class="price">$${formatNum(price)}</div>
+            <div class="change ${isPositive ? 'positive' : 'negative'}">${formatChange(t.todaysChangePerc)}</div>
+          </div>
+        </div>
+      `;
+    };
+    
+    const renderMajorTicker = (t) => {
+      const isPositive = t.todaysChangePerc >= 0;
+      const price = t.day?.c || t.prevDay?.c || 0;
+      
+      return `
+        <div style="background: #1a1a24; padding: 0.75rem; border-radius: 8px;">
+          <div style="font-weight: 600; margin-bottom: 0.25rem;">${t.ticker}</div>
+          <div style="font-size: 1.1rem; font-weight: 600;">$${formatNum(price)}</div>
+          <div class="change ${isPositive ? 'positive' : 'negative'}" style="font-size: 0.8rem;">${formatChange(t.todaysChangePerc)}</div>
+        </div>
+      `;
+    };
+    
+    const updateStatus = (status, text) => {
+      const dot = document.getElementById('statusDot');
+      const statusText = document.getElementById('statusText');
+      dot.className = 'status-dot ' + status;
+      statusText.textContent = text;
+    };
+    
+    async function fetchData() {
+      try {
+        updateStatus('loading', 'Updating...');
+        const res = await fetch('/api/market');
+        const data = await res.json();
+        
+        if (data.error) throw new Error(data.error);
+        
+        document.getElementById('gainers').innerHTML = 
+          data.gainers.slice(0, 5).map(t => renderTicker(t)).join('');
+        
+        document.getElementById('losers').innerHTML = 
+          data.losers.slice(0, 5).map(t => renderTicker(t)).join('');
+        
+        // Sort major by absolute change for visual interest
+        const sortedMajor = data.major.sort((a, b) => 
+          Math.abs(b.todaysChangePerc) - Math.abs(a.todaysChangePerc)
+        );
+        document.getElementById('major').innerHTML = 
+          sortedMajor.map(t => renderMajorTicker(t)).join('');
+        
+        const now = new Date();
+        updateStatus('', `Updated ${now.toLocaleTimeString()}`);
+        
+      } catch (err) {
+        console.error(err);
+        updateStatus('error', 'Failed to load');
+      }
+    }
+    
+    // Initial fetch
+    fetchData();
+    
+    // Refresh every 60 seconds
+    setInterval(fetchData, 60000);
+  </script>
+</body>
+</html>
